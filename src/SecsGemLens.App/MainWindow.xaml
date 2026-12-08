@@ -66,7 +66,7 @@
             <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,8,0">
                 <StackPanel>
                     <TextBlock Text="Transactions" FontSize="11" Foreground="{StaticResource TextMuted}"/>
-                    <TextBlock Text="{Binding TotalTransactionsText}" FontSize="16" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                    <TextBlock Text="{Binding TotalTransactionsText}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="0,2,0,0"/>
                 </StackPanel>
             </Border>
             <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,8,0">
@@ -89,8 +89,8 @@
             </Border>
             <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="12,8">
                 <StackPanel>
-                    <TextBlock Text="Reply Latency (P50 / P95 / Max)" FontSize="11" Foreground="{StaticResource TextMuted}"/>
-                    <TextBlock Text="{Binding LatencySummaryText}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentGreen}" Margin="0,4,0,0"/>
+                    <TextBlock Text="Reply Latency (P50 · P95 · Max)" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="{Binding LatencySummaryText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource AccentGreen}" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
         </UniformGrid>
@@ -137,16 +137,28 @@
                     <Setter Property="FontWeight" Value="SemiBold"/>
                 </Style>
             </DataGrid.ColumnHeaderStyle>
+            <DataGrid.CellStyle>
+                <Style TargetType="DataGridCell">
+                    <Setter Property="Padding" Value="6,4"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="#1E3A5F"/>
+                            <Setter Property="Foreground" Value="#F8FAFC"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.CellStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="#" Binding="{Binding SequenceId}" Width="46"/>
-                <DataGridTextColumn Header="Timestamp" Binding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" Width="105"/>
-                <DataGridTextColumn Header="Dir" Binding="{Binding DirectionLabel}" Width="66"/>
-                <DataGridTextColumn Header="SxFy" Binding="{Binding SxFyPair}" Width="125"/>
-                <DataGridTextColumn Header="SystemBytes" Binding="{Binding SystemBytesHex}" Width="105"/>
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="120"/>
-                <DataGridTextColumn Header="Latency" Binding="{Binding LatencyText}" Width="90"/>
-                <DataGridTextColumn Header="Standard Name" Binding="{Binding KnownName}" Width="220"/>
-                <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*"/>
+                <DataGridTextColumn Header="#" Binding="{Binding SequenceId}" Width="40"/>
+                <DataGridTextColumn Header="Timestamp" Binding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" Width="94"/>
+                <DataGridTextColumn Header="Dir" Binding="{Binding DirectionLabel}" Width="58"/>
+                <DataGridTextColumn Header="SxFy" Binding="{Binding SxFyPair}" Width="112"/>
+                <DataGridTextColumn Header="SystemBytes" Binding="{Binding SystemBytesHex}" Width="96"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="96"/>
+                <DataGridTextColumn Header="Latency" Binding="{Binding LatencyText}" Width="82"/>
+                <DataGridTextColumn Header="Standard Name" Binding="{Binding KnownName}" Width="185"/>
+                <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*" MinWidth="460"/>
             </DataGrid.Columns>
         </DataGrid>
 

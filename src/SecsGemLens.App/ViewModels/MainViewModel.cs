@@ -120,7 +120,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string AlarmCountText => CurrentReport?.AlarmCount.ToString() ?? "0";
     public string LatencySummaryText => CurrentReport is null || CurrentReport.Latency.SampleCount == 0
         ? "-"
-        : $"P50 {CurrentReport.Latency.P50Ms:F1}ms / P95 {CurrentReport.Latency.P95Ms:F1}ms / Max {CurrentReport.Latency.MaxMs:F1}ms";
+        : $"P50 {FormatDuration(CurrentReport.Latency.P50Ms)} · P95 {FormatDuration(CurrentReport.Latency.P95Ms)} · Max {FormatDuration(CurrentReport.Latency.MaxMs)}";
+
+    private static string FormatDuration(double ms) =>
+        ms >= 1000 ? $"{ms / 1000.0:F2}s" : $"{ms:F0}ms";
 
     public string PrimaryDetailText => SelectedTransaction?.Primary is null
         ? "(No Primary message)"
@@ -195,7 +198,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             FilteredTransactions.Add(tx);
         }
 
-        SelectedTransaction = FilteredTransactions.FirstOrDefault();
+        SelectedTransaction = FilteredTransactions.FirstOrDefault(t => t.IsAnomaly) ?? FilteredTransactions.FirstOrDefault();
     }
 
     private static bool MatchesStatusFilter(SecsTransaction tx, string filter) => filter switch

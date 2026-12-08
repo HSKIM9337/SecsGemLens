@@ -4,6 +4,8 @@
 >
 > *100% 공개 SEMI 표준(E5 / E30 / E37) 및 합성(Synthetic) 시나리오 기반으로 제작되었으며, 특정 벤더 SDK·사내 코드·생산 로그를 일체 포함하지 않습니다.*
 
+![SecsGemLens Diagnostic Viewer Preview](./docs/assets/preview.png)
+
 ---
 
 ## 1. 문제 배경 (Why)
