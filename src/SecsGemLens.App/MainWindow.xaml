@@ -1,0 +1,210 @@
+<Window x:Class="SecsGemLens.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SecsGemLens — SEMI E5/E37 SECS/GEM Protocol Log Diagnostic Viewer"
+        Width="1360" Height="840"
+        MinWidth="1024" MinHeight="640"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop"
+        Background="{StaticResource BgPrimary}"
+        Foreground="{StaticResource TextPrimary}">
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource BgElevated}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource BgSurface}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBlue}"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="{StaticResource BgSurface}"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="6"/>
+            <RowDefinition Height="240"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header & Actions -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Left" Orientation="Vertical">
+                <TextBlock Text="SecsGemLens" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentBlue}"/>
+                <TextBlock Text="{Binding SourceName}" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Open Log File..." Click="OpenFile_Click"/>
+                <Button Content="Sample: Normal" Click="LoadNormalSample_Click"/>
+                <Button Content="Sample: T3 Incident" Click="LoadT3Sample_Click"/>
+                <Button Content="Sample: Abort" Click="LoadAbortSample_Click"/>
+                <Button Content="Export CSV" Click="ExportCsv_Click"/>
+                <Button Content="Export JSON" Click="ExportJson_Click" Margin="0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- KPI Summary Cards -->
+        <UniformGrid Grid.Row="1" Columns="5" Margin="0,0,0,10">
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Transactions" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="{Binding TotalTransactionsText}" FontSize="16" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="T3 Timeouts" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="{Binding T3TimeoutText}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AccentRed}" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Aborts (SxF0)" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="{Binding AbortCountText}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AccentAmber}" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Alarms (S5F1)" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="{Binding AlarmCountText}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AccentAmber}" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                <StackPanel>
+                    <TextBlock Text="Reply Latency (P50 / P95 / Max)" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="{Binding LatencySummaryText}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentGreen}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Filter & Threshold Bar -->
+        <DockPanel Grid.Row="2" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <TextBlock Text="Filter:" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" Margin="0,0,6,0"/>
+                <ComboBox Width="160" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding SelectedStatusFilter}" Margin="0,0,12,0"/>
+
+                <TextBlock Text="Search (SxFy / SB / SML):" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" Margin="0,0,6,0"/>
+                <TextBox Width="240" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,16,0"/>
+
+                <TextBlock Text="T3 (ms):" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" Margin="0,0,6,0"/>
+                <TextBox Width="80" Text="{Binding T3TimeoutMs, UpdateSourceTrigger=LostFocus}" Margin="0,0,12,0"/>
+
+                <TextBlock Text="Slow (ms):" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" Margin="0,0,6,0"/>
+                <TextBox Width="70" Text="{Binding SlowReplyMs, UpdateSourceTrigger=LostFocus}"/>
+            </StackPanel>
+
+            <TextBlock DockPanel.Dock="Right" Text="Tip: Drag &amp; drop any SML/HSMS .log file onto this window" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+        </DockPanel>
+
+        <!-- Transaction DataGrid -->
+        <DataGrid Grid.Row="3"
+                  ItemsSource="{Binding FilteredTransactions}"
+                  SelectedItem="{Binding SelectedTransaction}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  GridLinesVisibility="Horizontal"
+                  HeadersVisibility="Column"
+                  Background="{StaticResource BgSurface}"
+                  RowBackground="{StaticResource BgSurface}"
+                  AlternatingRowBackground="#172033"
+                  Foreground="{StaticResource TextPrimary}"
+                  BorderBrush="{StaticResource BorderBrushSubtle}"
+                  HorizontalGridLinesBrush="#263348">
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="{StaticResource BgElevated}"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                    <Setter Property="Padding" Value="8,6"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="#" Binding="{Binding SequenceId}" Width="46"/>
+                <DataGridTextColumn Header="Timestamp" Binding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" Width="105"/>
+                <DataGridTextColumn Header="Dir" Binding="{Binding DirectionLabel}" Width="66"/>
+                <DataGridTextColumn Header="SxFy" Binding="{Binding SxFyPair}" Width="125"/>
+                <DataGridTextColumn Header="SystemBytes" Binding="{Binding SystemBytesHex}" Width="105"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="120"/>
+                <DataGridTextColumn Header="Latency" Binding="{Binding LatencyText}" Width="90"/>
+                <DataGridTextColumn Header="Standard Name" Binding="{Binding KnownName}" Width="220"/>
+                <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <GridSplitter Grid.Row="4" Height="6" HorizontalAlignment="Stretch" Background="{StaticResource BgPrimary}" ShowsPreview="True"/>
+
+        <!-- Bottom Inspector: SML Side-by-Side + Findings -->
+        <TabControl Grid.Row="5" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderBrushSubtle}">
+            <TabItem Header="Transaction SML Inspector">
+                <Grid Margin="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <DockPanel Grid.Column="0">
+                        <TextBlock DockPanel.Dock="Top" Text="Primary Request" FontWeight="SemiBold" Foreground="{StaticResource AccentBlue}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding PrimaryDetailText, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 FontFamily="Consolas"
+                                 FontSize="12"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"
+                                 TextWrapping="NoWrap"/>
+                    </DockPanel>
+
+                    <DockPanel Grid.Column="2">
+                        <TextBlock DockPanel.Dock="Top" Text="Secondary Reply" FontWeight="SemiBold" Foreground="{StaticResource AccentGreen}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding SecondaryDetailText, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 FontFamily="Consolas"
+                                 FontSize="12"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"
+                                 TextWrapping="NoWrap"/>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Diagnostic Findings">
+                <DataGrid ItemsSource="{Binding Findings}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          Background="{StaticResource BgSurface}"
+                          RowBackground="{StaticResource BgSurface}"
+                          Foreground="{StaticResource TextPrimary}"
+                          BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Severity" Binding="{Binding Severity}" Width="85"/>
+                        <DataGridTextColumn Header="Rule" Binding="{Binding RuleCode}" Width="165"/>
+                        <DataGridTextColumn Header="Timestamp" Binding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" Width="105"/>
+                        <DataGridTextColumn Header="Tx #" Binding="{Binding TransactionId}" Width="55"/>
+                        <DataGridTextColumn Header="SystemBytes" Binding="{Binding SystemBytesHex}" Width="105"/>
+                        <DataGridTextColumn Header="Detail" Binding="{Binding Message}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

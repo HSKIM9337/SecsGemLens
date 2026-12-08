@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SecsGemLens.Core</RootNamespace>
+    <AssemblyName>SecsGemLens.Core</AssemblyName>
+    <Version>1.0.0</Version>
+    <Description>Zero-dependency SEMI E5/E30/E37 SECS/GEM SML log parser, SystemBytes transaction correlator, and anomaly analyzer.</Description>
+  </PropertyGroup>
+
+  <!-- Zero external NuGet dependencies by design -->
+
+</Project>
